@@ -1,0 +1,424 @@
+---
+title: '3\. Data structures and Computing in R'
+author: 'Z620: Quantitative Biodiversity, Indiana University'
+output: pdf_document
+header-includes:
+- \usepackage{graphicx}
+- \usepackage{array}
+geometry: margin=2.54cm
+---
+
+## OVERVIEW
+
+Quantitative biology, including biodiversity research, often begins with a simple question: what was measured, and across which organisms, samples, or sites? 
+Knowing how to organize data in R helps determine which comparisons and analyses are possible.
+
+This handout introduces vectors, matrices, and data frames as different ways to represent observations.
+You will practice organizing measurements, selecting variables, and relating samples to the features measured in them.
+
+These ideas lead to a common data structure that we will call the **site-by-species matrix**. 
+In biodiversity research, the rows represent sites and the columns represent species. 
+The same structure appears in other fields. For example, in genomics,rows might represent samples and columns might represent genes.
+
+Once data are organized, you will use R to visualize patterns and ask statistical questions, including whether variables are correlated, how a response changes with a predictor, and whether groups differ. 
+The goal is to build a foundation for recognizing and working with the data structures used across quantitative biological problems.
+
+***
+
+## 1) THE WORKING DIRECTORY
+
+The working directory is the folder R uses to find files and save output when you use relative file paths.
+
+To see the current working directory, run:
+
+```{r, results = 'hide'}
+getwd()
+```
+
+In Posit Cloud, this is usually the folder associated with your open project. 
+On your own computer, the path will be different. 
+If you need to change the working directory, use `setwd()` with the path to the folder you want. 
+For example:
+
+```{r}
+# setwd("~/Documents/my-project")
+```
+
+Replace this example with the path to a folder on your computer. 
+
+## 2) CLEARING THE WORKSPACE
+
+R keeps objects you create, such as variables and data frames, in its workspace. 
+Clearing them gives you a fresh start.
+You can do this as follows:
+
+```{r, results = 'hide'}
+rm(list = ls()) 
+```
+
+## 3) WORKING WITH MATRICES
+
+In the pre-class exercise, we introduced a few data types in R (e.g., vectors).
+**Matrices** are another data type in R. 
+They are just two-dimensional vectors containing data of the same type (e.g., numeric, integer, character). 
+ 
+### A. Making a matrix
+
+There are three common ways to create a matrix in R. 
+
+**Approach 1** is to combine (or **concatenate**) two or more vectors. 
+Let us start by creating a one-dimensional vector using a new function `rnorm()`.
+
+```{r}
+j <- c(rnorm(100, mean = 50, sd = 25)) 
+```
+
+Create a new vector named `z` also with 100 elements, but with a different mean and standard deviation
+
+```{r}
+z <- rnorm(100, mean = 500, sd = 150)
+```
+
+Use the `help()` function to learn about `rnorm`()`.
+
+Now we will use the function `cbind` to create a matrix from the two one-dimensional vectors:
+```{r}
+k <- cbind(z, j) 
+```
+
+Use the `help()` function to learn about `cbind()`.
+Use the `dim()` function to describe the matrix you just created. 
+
+```{r, results = 'hide'}
+dim(k) 
+```
+
+**Approach 2** to making a matrix is to use the `matrix()` function along with arguments that specify the number of rows (`nrow`) and columns (`ncol`):
+
+```{r}
+l <- matrix(c(2, 4, 3, 1, 5, 7), nrow = 3, ncol = 2, byrow = FALSE) 
+```
+
+**Approach 3** to making a matrix is to import or **load a dataset** from your working directory:
+
+```{r}
+m <- as.matrix(read.table("data/matrix.txt", sep = "\t", header = FALSE))
+```
+
+In this case, we are reading in a tab-delimited file. 
+The name of your file must be in quotes, and you need to specify that it is a tab-delimited file type using the `sep` argument. 
+The `header` argument tells R whether or not the names of the variables are contained in the first line (row); in the current example, they are not. 
+
+Often, when handling and manipulating datasets, we want to be able to **transpose** a matrix. 
+This is an easy operation in R that uses the `t()` function:
+
+```{r}
+n <- t(m)
+```
+
+### B. Indexing a matrix
+
+Frequently, you will need to **index** or retrieve a certain *portion* of a matrix. 
+As with the vector example above, we will use the square brackets to return data from a matrix. 
+Inside the square brackets, specify row indices first and column indices second: m[rows, columns].
+Leave the row position blank to select all rows, or the column position blank to select all columns.
+The following code selects the first three rows of `m` and stores them in `n`.
+
+
+```{r}
+n <- m[1:3, ]
+```
+
+Or maybe you want the first two columns of a matrix instead:
+
+```{r}
+n <- m[ ,1:2]
+```
+
+Or perhaps you want non-sequential columns of a matrix. 
+How do we do that? 
+It is easy when you understand how to reference data within a matrix, along with the combine function, `c()`:
+
+```{r}
+n <- m[, c(1:2, 5)]
+```
+
+## 4) BASIC DATA VISUALIZATION AND STATISTICAL ANALYSIS
+### A. Load aquatic mesocosm dataset
+
+In the following exercise, we will use a dataset from Lennon et al. (2003) (<https://shorturl.at/LSTug>), which looked at zooplankton communities along an experimental nutrient gradient in aquatic mesocosms. 
+Inorganic nitrogen and phosphorus were added to 300-L mesocosms for six weeks at three different levels (low, medium, and high), but we also directly measured nutrient concentrations of water samples. 
+So we have **categorical** and **continuous** predictors that we are going to use to help explain variation in zooplankton biomass.  
+
+The first thing we are going to do is load the nutrient data. 
+To load that data, we simply extend the file path to the `data` folder within `Week1-RStudio` that contains the desired file:
+
+```{r}
+meso <- read.table("data/zoop_nuts.txt", sep = "\t", header = TRUE)
+```
+
+Let us use the `str()` function to look at the structure of the data. 
+
+```{r}
+str(meso)
+```
+
+How does `meso` differ from the `m` matrix above? 
+A matrix stores a _single_ data type throughout, while a data frame can contain columns of different types. 
+In the `str(meso)` output, `TANK` is stored as an integer (`int`), `NUTS` as character (`chr`), and the measurements as numeric (`num`). This makes `meso` a **data frame**.
+
+Here is a description of the column headers:
+
+  + `TANK` = unique mesocosm identifier
+
+  + `NUTS` = categorical nutrient treatment: "`L`" = low, "`M`" = medium, "`H`" = high
+  
+  + `TP` = total phosphorus concentration (µg/L)
+  
+  + `TN` = total nitrogen concentration (µg/L)
+  
+  + `SRP` = soluble reactive phosphorus concentration (µg/L)
+  
+  + `TIN` = total inorganic nitrogen concentration (µg/L)
+  
+  + `CHLA` = chlorophyll *a* concentration (proxy for algal biomass; µg/L)
+  
+  + `ZP` = zooplankton biomass (mg/L)
+  
+### B. Correlation
+
+A common step in data exploration is to examine relationships among variables. 
+For this Pearson correlation exercise, we will use the numeric columns in the `meso` data frame.
+
+```{r}
+meso.num <- meso[ ,3:8]
+```
+
+We can visualize pairwise relationships among these variables with a **scatterplot** matrix:
+
+```{r, fig.align='center'}
+pairs(meso.num)
+```
+
+Now let us conduct a simple **Pearson's correlation** analysis with the `cor()` function. 
+
+```{r}
+cor1 <- cor(meso.num)
+```
+
+
+### C. Loading contributed packages
+The base package in R will not always meet all of our wants and needs. 
+Fortunately, there are > 20,000 **contributed packages** that have been developed for R. 
+This may seem overwhelming, but it also means that there are tools (and web support) for just about any problem you might encounter.  
+
+Before using a contributed package for the first time, you will need to install it in the R Console. 
+You only need to install it once for each R installation. 
+The installation command is shown below as a comment so it will not run every time you knit this document. 
+After installation, load the package with `library()` whenever you start a new R session or knit the document.
+
+We are going to start with the `psych` package. 
+This package has many features, but we will use it specifically for the `corr.test()` function. 
+This function generates **_P_ values** for each pairwise correlation. 
+(The base R function `cor()` does not generate _P_ values.)
+
+Run the following install command once in the Console (without the leading #):
+
+```{r, results = 'hide', message = FALSE, warning = FALSE}
+#install.packages("psych", repos="http://cran.rstudio.com/") 
+library("psych")
+```
+
+Now let us look at the correlations among variables and assess whether they are significant:
+
+```{r}
+cor2 <- corr.test(meso.num, method = "pearson", adjust = "BH")
+print(cor2, digits = 3)
+```
+
+_Notes on corr.test_: 
+
+a) For rank-based correlations (i.e., non-parametric), use method = "kendall" or "spearman". Give one a try!
+
+b) The `adjust = "BH"` statement supplies the Benjamini-Hochberg-adjusted *P*-values in the upper triangle of the matrix; the raw *P*-values appear in the lower triangle.
+When many tests are performed, some may appear significant by chance.
+The BH adjustment controls the expected proportion of false positives among the results called significant.
+
+Now, let us load another package to visualize the direction and strength of the correlations. 
+Install it once in each R environment or Posit Cloud project where you will use it. 
+Run the install command in the Console, again, without the leading #:
+
+```{r, message=FALSE, fig.align='center', warning=FALSE, results='hide'}
+#install.packages("corrplot", repos="http://cran.rstudio.com/") 
+require("corrplot")
+corrplot(cor1, method = "ellipse")
+```
+
+### D. Linear regression
+It seems that total nitrogen (TN) is a fairly good predictor of zooplankton biomass (ZP) and this is something that we directly manipulated. 
+This gives us license to conduct a linear regression analysis. 
+We can do this in R using the `lm()` function:
+
+```{r}
+fitreg <- lm(ZP ~ TN, data = meso)
+```
+
+Let us examine the output of the regression model:
+
+```{r, results ='hide'}
+summary(fitreg)
+```
+
+Now, let us look at a plot of the data used in the regression analysis:
+
+```{r reglayer1, eval = TRUE, fig.align='center'} 
+plot(meso$TN, meso$ZP, ylim = c(0, 10), xlim = c(500, 5000), 
+     xlab = expression(paste("Total nitrogen (", mu,"g/L)")),
+     ylab = "Zooplankton biomass (mg/L)", las = 1)
+```
+
+We can add some text to the plot to visualize the categorical nutrient treatments:
+
+```{r reglayer2, echo=-1, fig.align='center'}
+<<reglayer1>>
+text(meso$TN, meso$ZP, meso$NUTS, pos = 3, cex = 0.8)
+```
+
+There is somewhat of a steep learning curve for plotting in R. 
+However, R is also very flexible and can make beautiful figures. 
+Perhaps one of the biggest initial obstacles is getting familiar with all of the **plotting arguments**.
+The following website provides a nice overview <http://www.statmethods.net/advgraphs/parameters.html> and there are plenty of other websites and books that are useful to have close by.
+Outside of `base` R, there are packages that aid in plotting.
+One such package is `ggplot2` (<https://ggplot2.tidyverse.org/>). 
+It belongs to a group of packages known as the **Tidyverse** (<https://www.tidyverse.org/>), which includes great tools for "wrangling" data. 
+We will learn more about this in QB in the coming weeks. 
+
+Now, let us continue with our regression analysis. 
+To add the regression line, we first identify a range of of x-values (i.e., TN), here, spaced 10 units apart, and generate the corresponding **predicted values** (i.e., ZP) from our regression model:
+
+```{r reglayer3, echo = -1}
+<<reglayer2>>
+newTN <- seq(min(meso$TN), max(meso$TN), 10)
+regline <- predict(fitreg, newdata = data.frame(TN = newTN))
+lines(newTN, regline)
+```
+
+Now let us create and plot the **95% confidence intervals** using the same procedure as above, that is, use `newTN` to generate corresponding confidence intervals from our regression model:
+
+```{r reglayer4, echo = -1}
+<<reglayer3>>
+# the line above calls the previous figure object
+conf95 <- predict(fitreg, newdata = data.frame(TN = newTN),
+                  interval = c("confidence"), level = 0.95, type = "response")
+matlines(newTN, conf95[, c("lwr", "upr")], type="l", lty = 2, lwd = 1, col = "black")
+```
+
+We should also look at the **residuals** (observed values - predicted values) to check some important assumptions of linear regression. 
+The diagnostic plots help us assess whether the relationship is reasonably linear, whether residual variance is roughly constant, and whether residuals are approximately normally distributed.
+
+```{r, fig.align='center'}
+par(mfrow = c(2, 2), mar = c(5.1, 4.1, 4.1, 2.1))
+plot(fitreg)
+```
+
++ Upper left: Look for residuals randomly scattered around zero, without a curved pattern or a change in spread.
+
++ Upper right: The Normal Q-Q plot compares standardized residuals with theoretical normal quantiles. Look for points that fall reasonably close to the line. See `help(plot.lm)` or `help(qqplot)` for more information.
+
++ Bottom left: The Scale-Location plot shows the square root of the absolute standardized residuals against fitted values. Look for a roughly level trend and similar spread.
+
++ Bottom right: The Residuals vs Leverage plot helps identify potentially influential points. Leverage alone does not establish influence; Cook’s distance contours combine leverage and residual size. Cook’s distance values near or above 1 are a rough signal to investigate, not an automatic cutoff.
+
+### E. Analysis of Variance (ANOVA)
+
+We also have the option of looking at the relationship between zooplankton biomass and nutrients where the manipulation is treated categorically (i.e., low, medium, high). 
+First, let us order the categorical nutrient treatments from low to high (R's default is to order alphabetically):
+
+```{r}
+NUTS <- factor(meso$NUTS, levels = c('L', 'M', 'H'))
+```
+
+Before plotting, we need to calculate the means and standard errors for zooplankton biomass in our nutrient treatments. 
+We are going to use an important function called `tapply`. 
+The `tapply` function applies another function to a subset of data grouped by one or more factor variables.
+In our exercise, we will calculate thee mean of a vector (e.g., `ZP`) based on information in another column (e.g., `NUTS`). 
+
+```{r}
+zp.means <- tapply(meso$ZP, NUTS, mean)
+
+sem <- function(x){
+  sd(na.omit(x))/sqrt(length(na.omit(x))) 
+  }
+
+zp.sem <- tapply(meso$ZP, NUTS, sem)
+```
+
+Now we will make the barplot:
+
+```{r boxlayer1, eval = TRUE, fig.align='center'}
+bp <- barplot(zp.means, ylim =c(0, round(max(meso$ZP), digits = 0)), 
+              pch = 15, cex = 1.25, las = 1, cex.lab = 1.4, cex.axis = 1.25, 
+              xlab = "Nutrient supply", 
+              ylab = "Zooplankton biomass (mg/L)",
+              names.arg = c("low", "medium", "high"))
+```
+
+We need to add the error bars ($\pm$ sem) "manually" as follows:
+
+```{r boxlayer2, echo = -1, fig.align='center'}
+<<boxlayer1>>
+arrows(x0 = bp, y0 = zp.means, y1 = zp.means - zp.sem, angle = 90,
+       length = 0.1, lwd = 1)
+arrows(x0 = bp, y0 = zp.means, y1 = zp.means + zp.sem, angle = 90,
+       length = 0.1, lwd = 1)
+```
+
+Last, we can conduct a one-way analysis of variance (ANOVA) as follows:
+
+```{r}
+fitanova <- aov(ZP ~ NUTS, data = meso)
+```
+
+Let us look at the output in more detail (just as we did with regression):
+
+```{r, results='hide'}
+summary(fitanova)
+```
+
+Finally, we can conduct a post-hoc comparison of treatments using Tukey's HSD (Honest Significant Differences). 
+This will tell us whether or not there are differences (alpha = 0.05) among pairs of the three nutrient treatments
+
+```{r, results='hide'}
+TukeyHSD(fitanova)
+```
+
+Just like the regression analysis above, it is good to look at the residuals: 
+
+```{r, fig.align='center'}
+par(mfrow = c(2, 2), mar = c(5.1, 4.1, 4.1, 2.1))
+plot(fitanova)
+```
+
+## 5) AN INTRODUCTION TO THE SITE-BY-SPECIES MATRIX
+During QB this semester, you will be introduced to a few **primary data structures** that are critical for analyzing biodiversity data. 
+The first of these is the **site-by-species matrix**. 
+This site-by-species matrix contains abundances, relative abundances, or the presence-absence of species (or other taxonomic units) observed at different sampling sites. 
+The site-by-species matrix is also very similar to other types of data that you might encounter if you are working with genomic, metagenomic, transcriptomic, or metabolomic datasets. 
+This means that, even if you don not care about biodiversity *per se*, the tools that you are learning in QB can be used to address questions in other systems!
+The table below is an example of what a typical site-by-species matrix looks like:
+
+\begin{center}
+\begin{tabular}{ l | c c c c c}
+    &  \textbf{Species1} & \textbf{Species2} & \textbf{Species3} & \textbf{Species4} & ... \\
+  \hline \\ [-1.5ex]
+  Site1 & 90 & 76 & 1 & 0   & \\
+  \\ [-1.5ex]
+  Site2 & 86 & 47 & 0 & 123 & \\
+  \\ [-1.5ex]  
+  Site3 & 23 & 89 & 0 & 46  & \\
+  ...   &    &    &   &     & \\
+  \end{tabular}
+  \end{center}
+
+Each row in the site-by-species matrix corresponds to a site (or sample), while each column corresponds to a species (or other taxonomic unit).
+Throughout the course, we will draw inferences about aspects of diversity from the site-by-species matrix.

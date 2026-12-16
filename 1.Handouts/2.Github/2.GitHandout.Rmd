@@ -1,0 +1,312 @@
+---
+title: "2. Reproducible Science with Git and GitHub"
+author: 'Z620: Quantitative Biodiversity, Indiana University'
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+header-includes:
+- \usepackage{graphicx}
+- \usepackage{array}
+geometry: margin = 2.54cm
+---
+
+## OVERVIEW
+Git tracks changes to files, helping you manage your work and support reproducible science. GitHub hosts Git repositories and makes it easier to share and collaborate on them.
+
+In QB, you will work individually and collaboratively on exercises, assignments, and group projects using Git and GitHub. In the classroom, you will have access to a dedicated Mac desktop computer. Outside the classroom, you will likely work on another computer, such as your laptop.
+
+To work from different computers, we will use Posit Cloud  (<https://posit.cloud>), which provides RStudio in a web browser. You can access it from any internet-connected computer. Each Posit Cloud project includes Git and other software used in QB.
+
+In today’s class, you will first access Posit Cloud and configure Git. Then you will **fork** a GitHub repository (make your own copy on GitHub) and **clone** it (create a working copy in your Posit Cloud project). You will use this repository to retrieve worksheets and submit completed assignments.
+
+Finally, you will modify the `README.md` file, **commit** your changes, **push** them to your personal fork, and open a **pull request** to submit them to the course repository. We will also learn how to sync work and get course updates using Git.
+
+***
+
+## Accessing Posit Cloud and configuring Git
+
+### 1) Join the QB-2027 space on Posit Cloud
+
+1. Sign in to your free Posit Cloud account (<https://posit.cloud/plans/free>).
+2. You will receive an invitation link via Slack or Canvas. Click the link and accept the invitation.
+3. After joining, you should see **Your Workspace** and **QB-2027** under **Spaces** in the left navigation bar. Click QB-2027 to open the course space.
+
+Your personal space (Your Workspace) and the shared QB-2027 space use different account resources. 
+Projects in Your Workspace are subject to the limits of your personal plan, which allows up to 1 GB of RAM per project. 
+QB-2027 projects are configured with additional RAM for course assignments. 
+Indiana University pays for usage in QB-2027 based on consumption, so please use the space only for class-related work, not personal research.
+
+### 2) Create an RStudio project and configure Git
+
+1. In the QB-2027 space, click **New Project** and choose **New RStudio Project**. Name it `QB2027_Lastname` (e.g., `QB2027_Smith`).
+
+2. Keep the project access setting as **Private** so other students cannot access it. The instructor can still access projects in QB-2027 as an Admin. This setting is separate from your GitHub repository’s visibility.
+
+3. Git is installed in Posit Cloud. We will configure Git with the name and email address to record on your commits.
+
+4. In the RStudio interface, select the **Terminal** tab next to **Console**. The terminal provides access to a shell, where you can enter commands.
+
+5. Enter the following commands in the Terminal, pressing Enter after each line. 
+Replace the example name (John Smith) and email (johnsmith@iu.edu) with your own information. 
+Keep the quotes around your name; they let Git read a name with spaces as one value.
+
+    ```sh
+    git config --global user.name "John Smith"
+    git config --global user.email "johnsmith@iu.edu"
+    ```
+    
+## 3) Open your Git account
+1. Go to https://github.com.
+2. Sign in using the method you used to create your account.  
+3. On the top right of your screen, click on your username.
+4. Click on the Edit Profile Icon to edit your profile
+5. Note your GitHub username; you will need it in the next section.
+
+    \includegraphics[height=0.75cm]{images/github_edit_btn.png}
+
+**You are now ready to** ***Git !!!***
+
+## 4) Fork and clone a GitHub repository
+1. Go to the QB student organization: <https://github.com/QBstudents>.
+
+2. Click on the repository with your name.
+This is the course's **upstream repository**. 
+The instructor will post new weekly assignments here. 
+When your assignments are complete, you will submit a pull request from your fork to this repository. 
+
+3. Click **Fork** to create a copy of the repository in your personal GitHub account<br>:
+
+    \includegraphics[width=2cm]{images/github_fork_btn.png}
+
+    You should now see the forked repository in your personal GitHub account.
+  
+4. In the Terminal in your open RStudio project (e.g., `QB2027_Smith`), clone your fork. 
+Replace "your-username" with your GitHub username and "QB2027_Lastname" with the repository name shown in the QBstudents organization.
+Use that same repository name in both commands.
+
+    ```sh
+    git clone https://github.com/your-username/QB2027_Lastname
+    cd QB2027_Lastname 
+    git status
+    ```
+The repository will appear in a subfolder inside your RStudio project. 
+After cloning, `git status` should report that the branch is up to date and the working tree is clean.
+
+
+5. Add the QBstudents repository as an `upstream` remote. 
+Run the following commands from inside your cloned repository folder. 
+
+First, check that `origin` points to your personal fork:
+
+    ```sh
+    git remote -v
+    ```
+
+Next, on the QBstudents page for your repository, click on the green **Code** icon and copy the HTTPS URL to your clipboard. 
+Add that repository as `upstream`, replacing `PASTE-URL-HERE` with the copied URL:
+
+    ```sh
+    git remote add upstream PASTE-URL-HERE
+    git remote -v
+    ```
+    
+The final output should list your personal fork as `origin` and the QBstudents repository as `upstream` (each listed for both fetch and push). 
+
+
+6. In RStudio, select `File > Open` and open the `README.md` file inside cloned repository folder (e.g., QB2027_Smith). 
+After the existing text, add your name, an email address you are comfortable sharing publicly, a short biography (about one paragraph), and three to five course expectations.
+
+You can learn more about Markdown formatting (e.g., making ordered lists) here: <https://guides.github.com/features/mastering-markdown/>.
+When you are done, save and close the document.
+
+
+## 5) GitHub permissions: create a token for command-line access
+When Git connects to GitHub over HTTPS, GitHub requires a personal access token instead of your GitHub account password. 
+We will create a fine-grained token that lets you push your work from Posit Cloud to your personal fork of the course repository.
+Here are the instructions for setting this up. 
+
+1. Go to your personal GitHub site (e.g., https://github.com/johnsmith). 
+
+2. Click your avatar in the upper-right corner, then click "Settings". 
+
+3. In the left sidebar, click "Developer settings".
+
+4. Click on "Personal access tokens", then "Fine-grained tokens".
+
+5. Click "Generate new token".
+
+6. Give the token a name (e.g., "Posit Cloud QB-2027"), and add a brief description.
+
+7. For "Resource owner", choose your personal GitHub account.
+
+8. Set a custom expiration date to 03/31/2027 (after end of class).
+
+9. Under "Repository access", choose "Only select repositories" and select your QB-2027 fork, not the original QBstudents repository. 
+
+10. Under "Repository permissions", click "+ Add permissions" 
+
+11. Check the "Contents" box and change the access to "Read and write". 
+
+12. Click the green "Generate token" button.
+
+13. Copy the token and save it someplace safe (i.e., password manager). Treat it like you would a password.
+
+The next time you use Git in the Terminal to connect to GitHub, you may be prompted for your GitHub username and password. 
+Enter your username, then paste the token at the password prompt. 
+Do not enter your GitHub account password. 
+Note that the token may not appear on screen as you type or paste it.
+
+
+## 6) Commit and push
+Now that your permissions are set up, commit your changes and push them to your personal fork.
+
+1. You just changed the README.md file. 
+In the following code chunk, first, the `status` command identifies any files that have been modified.
+Next, the `add` command adds the file to the "staging area".
+Last, the `commit` command records the staged changes in your local repository along with a message (-m).
+
+    ```sh
+    git status
+    git add README.md
+    git commit -m "Updated README.md with student information"
+    ```
+
+2. Before pushing, it is recommended that you `fetch` the latest changes from the course repository (`upstream`) and `merge` them into your local branch. 
+Then `push` your changes to your personal fork (`origin`).
+This sequence will help to avoid **conflicts** that need to be fixed. 
+
+    ```sh
+    git fetch upstream
+    git merge upstream/main
+    git push origin
+    git status
+    ```
+
+## 7) Create a pull request
+After pushing your commit to your fork, create a **pull request** to propose your changes to the course repository. 
+
+1. Open your fork on GitHub (e.g., `github.com/johnsmith/QB2027_Smith`) and check that your updated `README.md` appears there. 
+
+2. On your fork, click **Pull requests** at the top, then click **New pull request**. 
+
+Make sure you are comparing the course repository with your fork. 
+If needed, click **Compare across forks**. 
+Set the base repository to `QBstudents/QB2027_Lastname` and the base branch to `main`. 
+Set the head repository to your fork (`username/QB2027_Lastname`) and the head branch to `main`.
+Click **Create pull request** to open the form.
+
+3. Enter a title. 
+GitHub may prefill the title with your commit message (e.g. "Updated README.md with student information"). 
+There is also a box where you can add a more detailed description, which can be a useful reminder about what changes were made.
+Click **Create pull request** again to submit it.
+
+4. For this initial README practice pull request, click **Merge pull request**, then confirm the merge. 
+Check that the README has been updated in your course repository (e.g., `QBstudents/QB2027_Smith`).
+
+5. For future homework PRs, assign the instructor (`jaytlennon`) so he can track your submissions. 
+To do so, in the right sidebar, select **Assignees** and choose `jaytlennon`. 
+Leave those pull requests open for the instructor to review and merge; do not merge them yourself unless instructed.
+
+    
+## 8) Getting "up to date"   
+To get new worksheets and other course updates, fetch changes from the course repository (`upstream`) and merge them into your local repository. 
+Then push the updated branch to your personal fork (`origin`) so it stays in sync.
+
+Run these commands from your repository folder:
+
+```sh
+    git status
+    git fetch upstream
+    git merge upstream/main
+    git push origin
+    git status
+```
+
+Use the commands above to retrieve course updates and keep your fork in sync. 
+To submit a completed assignment, open a pull request from your fork to the QBstudents repository, as described in Section 7. 
+You can run these commands in Posit Cloud or from a local clone on your computer.
+
+## 9) Conflicts
+At some point in QB, you may encounter a **conflict**. 
+This means Git could not automatically combine two sets of changes from two branches. 
+This often happens when both versions change the same lines.
+A conflict is a normal part of using Git. 
+Your committed work is still there.
+Git is just asking you to decide what the final version should contain.
+
+Fetching and merging course updates before beginning new work may reduce the chance of a conflict. 
+Committing your work before merging records your changes, but conflicts can still occur if both you and the course repository change the same lines.
+
+Here are some steps to follow when you encounter a conflict: 
+
+1. Run `git status` from the Terminal to see which files need attention.
+
+2. Open each listed file in RStudio. 
+In a text conflict, Git marks the competing versions with lines like `<<<<<<<`, `=======`, and `>>>>>>>`. 
+Edit the file so it contains the version you want to keep, or combine the changes. 
+Remove the conflict marker lines, then save the file.
+
+3. For a conflict in `README.md`, stage the resolved file and finish the merge:
+
+    ```sh
+    git add README.md
+    git commit -m "Resolve merge conflict"
+    git push origin
+    git status
+    ```
+If `git status` lists a different file, use that filename instead of `README.md`. 
+If it lists multiple files, run `git add` for each file after resolving it. 
+If you are unsure which changes to keep, stop and ask the instructor for help.
+
+## 10) Basic Git and GitHub glossary:
+The terms below will be used throughout this class.
+Some are commands that you will type into the Terminal window. 
+All are defined with respect to how we will be using Git and GitHub in this class.
+
+\begin{center}
+\begin{tabular}{ m{3cm} m{12cm} }
+  \textbf{Term} & \textbf{Meaning} \\
+  \hline \hline \\ [-1.5ex]
+  \textbf{\emph{repository}} & 
+  The collection of files and folders that compose a project. \\
+  \\ [-1.5ex]
+  \textbf{\emph{upstream}} & 
+  The name of the remote pointing to the course repository. \\
+  \\ [-1.5ex]
+  \textbf{\emph{origin}} & 
+  The name of the remote pointing to your personal fork. \\
+  \\ [-1.5ex]  
+   \textbf{\emph{fork}} & 
+  A copy of a repository in your GitHub account, linked to the original. \\
+  \\ [-1.5ex] 
+    \textbf{\emph{clone}} & 
+  Create a copy of 'origin' on your computer. This is the version you will edit. \\
+  \\ [-1.5ex] 
+    \textbf{\emph{fetch}} & 
+  Download changes that have been made to an online repository. \\
+  \\ [-1.5ex]  
+    \textbf{\emph{merge}} & 
+  Merge changes with your local version. \\
+  \\ [-1.5ex]  
+    \textbf{\emph{pull}} & 
+  In this course, 'git pull' means fetching updates and then merging them into the current branch. We run 'fetch' and 'merge' separately so we can see each step. \\
+  \\ [-1.5ex] 
+    \textbf{\emph{staging area}} & 
+  A place where you select changes to include in the next commit. \\
+  \\ [-1.5ex]  
+    \textbf{\emph{add}} & 
+  The command that stages selected new, modified, or deleted files for the next commit.\\
+  \\ [-1.5ex] 
+    \textbf{\emph{commit}} & 
+  Records the staged changes as a snapshot in your local repository's history, along with a message. \\
+  \\ [-1.5ex]  
+    \textbf{\emph{push}} & 
+  Having committed your changes, this command will update 'origin'. \\
+  \\ [-1.5ex] 
+    \textbf{\emph{pull request}} & 
+  A GitHub request to 'merge' changes from your 'fork' into the course repository. \\
+  \\ [-1.5ex] 
+  \hline
+  \end{tabular}
+  \end{center}

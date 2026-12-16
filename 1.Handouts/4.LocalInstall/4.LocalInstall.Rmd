@@ -1,0 +1,110 @@
+---
+title: '4. Local Software Installation (Optional)'
+author: "Z620: Quantitative Biodiversity, Indiana University"
+output: pdf_document
+geometry: margin = 2.54cm
+---
+
+## OVERVIEW
+
+In QB, Posit Cloud provides a ready-to-use environment, making it easy to follow the class exercises. Installing R, RStudio, and Git on your own computer takes some initial setup, but lets you continue using these tools after the course and use your computer’s resources. This guide explains how to set up a local environment.
+
+
+## 1) R
+
+R is used to manipulate, visualize, and statistically analyze data.
+
+For this course, install R 4.6.2 ("Diversified Portfolio") using the following instructions:
+
+Open a web browser and navigate to the CRAN website: <https://cran.r-project.org/>
+
+  - **Windows:** Select `Download R for Windows`, then install the `base` package.
+  
+  - **Mac:** Select the installer that matches your macOS version and processor (Apple silicon or Intel). 
+To check, open the Apple menu and select "About This Mac".
+Some R packages used in QB rely on X11, which requires XQuartz on macOS.
+Download the current version of XQuartz from <https://www.xquartz.org/>.
+
+## 2) RStudio
+
+RStudio Desktop is an application for working with R, writing scripts, and editing R Markdown files. 
+Install R before installing RStudio.
+
+After installing R, follow these steps:
+
+1. Go to <https://posit.co/download/rstudio-desktop/>.
+2. Download the installer for your operating system.
+3. Open the installer and follow the on-screen directions. 
+The default options are appropriate for most users.
+
+## 3) Git
+
+Git tracks changes to files and lets you share work through GitHub.
+
+### Install Git
+
+**Mac**
+
+1. Open Terminal (Applications > Utilities > Terminal) and enter:
+
+    ```sh
+    git --version
+    ```
+
+2. If Terminal displays a Git version, it is already installed and you can proceed to the configuration steps below.
+If Terminal reports that Git is not found, enter:
+
+    ```sh
+    xcode-select --install
+    ```
+
+3. Follow the prompts to install Apple’s Command Line Tools, which include Git. 
+When installation finishes, reopen Terminal and check `git --version` again.
+
+**Windows**
+
+1. Go to <https://git-scm.com/install/> and choose "Windows".
+2. Download and run the Git for Windows installer. The recommended options are appropriate for most users.
+3. If asked about line endings, choose "Checkout Windows-style, commit Unix-style line endings".
+4. Open Git Bash and confirm the installation by entering:
+
+    ```sh
+    git --version
+    ```
+
+If RStudio was open during Git installation, close and reopen it so it can detect Git.
+
+### Configure Git
+
+Git records a name and email address with each commit. 
+Configure them by entering these commands in Terminal on a Mac or Git Bash on Windows. 
+Replace the examples with your own name and an email address associated with your GitHub account.
+
+```sh
+git config --global user.name "John Smith"
+git config --global user.email "johnsmith@iu.edu"
+```
+
+The email address you configure is recorded with each commit and may be visible in public repositories. 
+If you prefer not to share your personal email, use the GitHub-provided `noreply` address listed in your GitHub email settings.
+
+### Git authentication
+
+For the QB workflow, use HTTPS and follow the personal access token instructions in "2. Reproducible Science with Git and GitHub" handout. 
+
+
+## 4) Knit R Markdown files to PDF
+
+To knit R Markdown (`.Rmd`) files to PDF on your own computer, install the `rmarkdown` and `tinytex` R packages, then install TinyTeX. 
+
+Enter these commands in the RStudio Console:
+
+```r
+install.packages("rmarkdown")
+install.packages("tinytex")
+tinytex::install_tinytex()
+```
+
+After installing TinyTeX, RStudio can use it to render `.Rmd` files as PDFs, including their text, code, and equations. Installation requires internet access and may take several minutes. 
+If installation or knitting fails, use Posit Cloud for PDF output.
+
